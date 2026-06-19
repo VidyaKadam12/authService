@@ -55,18 +55,18 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         return userRepository.findByUsername(userInfoDto.getUsername());
     }
 
-    public String signupUser(UserInfoDto userInfoDto){
+    public Boolean signupUser(UserInfoDto userInfoDto){
         //        ValidationUtil.validateUserAttributes(userInfoDto);
         userInfoDto.setPassword(passwordEncoder.encode(userInfoDto.getPassword()));
         if(Objects.nonNull(checkIfUserAlreadyExist(userInfoDto))){
-            return null;
+            return false;
         }
         String userId = UUID.randomUUID().toString();
         UserInfo userInfo = new UserInfo(userId, userInfoDto.getUsername(), userInfoDto.getPassword(), new HashSet<>());
         userRepository.save(userInfo);
         // pushEventToQueue
        // userInfoProducer.sendEventToKafka(userInfoEventToPublish(userInfoDto, userId));
-        return userId;
+        return true;
     }
 
     public String getUserByUsername(String userName){
